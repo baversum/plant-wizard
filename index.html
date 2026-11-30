@@ -540,7 +540,7 @@
       plant: [8, 9], bloom: [8, 9, 10], sun: ["sun"],
       noteFr: "Rose ou blanche de septembre à novembre. Rabattre après floraison.",
       noteEn: "Pink or white from September to November. Trim after flowering.", fertFr: "engrais bruyère léger après la floraison", fertEn: "light ericaceous feed after flowering" },
-    { id: "ivy", fr: "Lierre retombant", en: "Trailing ivy", role: "socle", type: "plant", lpp: 15, color: "#7d9a5c", leaf: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    { id: "ivy", fr: "Lierre retombant", en: "Trailing ivy", role: "socle", type: "plant", lpp: 15, trail: true, color: "#7d9a5c", leaf: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
       plant: [3, 4, 8, 9, 10], bloom: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], sun: ["sun", "half", "shade"],
       noteFr: "Feuillage persistant qui retombe des vasques — le liant des compositions.",
       noteEn: "Evergreen foliage trailing over the rim — the binder of any composition." },
@@ -548,6 +548,26 @@
       plant: [3, 4, 8, 9, 10], bloom: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], sun: ["sun", "half", "shade"],
       noteFr: "Graminée persistante : structure et mouvement toute l'année.",
       noteEn: "Evergreen grass: structure and movement all year." },
+    { id: "heuchera", fr: "Heuchère (tons caramel)", en: "Heuchera (caramel tones)", role: "socle", type: "plant", lpp: 6, color: "#e8b48a", leaf: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      plant: [3, 4, 9, 10], bloom: [5, 6], sun: ["sun", "half"],
+      noteFr: "Feuillage persistant caramel qui tient l'hiver. Choisir une variété tolérante au soleil ('Caramel', 'Marmalade', 'Peach Flambé'). Diviser tous les 2-3 ans.",
+      noteEn: "Evergreen caramel foliage that holds through winter. Pick a sun-tolerant variety ('Caramel', 'Marmalade', 'Peach Flambé'). Divide every 2-3 years.", fertFr: "purin léger au printemps", fertEn: "light fermented blend in spring" },
+    { id: "ophiopogon", fr: "Ophiopogon 'Nigrescens'", en: "Black mondo grass (ophiopogon)", role: "socle", type: "plant", lpp: 3, color: "#b9a3c9", leaf: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      plant: [3, 4, 9, 10], bloom: [6], sun: ["sun", "half"],
+      noteFr: "Feuillage noir toute l'année : le fond parfait pour les crocus orange. Pousse lentement, sans soin.",
+      noteEn: "Black foliage all year: the perfect backdrop for orange crocuses. Slow-growing, carefree." },
+    { id: "alstroemeria", fr: "Alstroemeria (Incalys)", en: "Alstroemeria (Incalys)", role: "socle", type: "plant", lpp: 12, color: "#fa8072", leaf: [3, 4, 5, 6, 7, 8, 9, 10],
+      plant: [4, 5], bloom: [4, 5, 6, 7, 8, 9], sun: ["sun", "half"],
+      noteFr: "La plante haute du centre : tubercules à 10-12 cm au point le plus profond. Tirer (jamais couper) les tiges fanées. Voile d'hivernage par gel sous -8 °C.",
+      noteEn: "The tall centrepiece: tubers 10-12 cm deep in the deepest spot. Pull (never cut) spent stems. Winter fleece below -8 °C.", fertFr: "engrais fleuri chaque semaine en saison", fertEn: "weekly bloom feed in season" },
+    { id: "geranium-hardy", fr: "Géranium vivace ('Rozanne')", en: "Hardy geranium ('Rozanne')", role: "socle", type: "plant", lpp: 10, trail: true, color: "#6a5acd", leaf: [3, 4],
+      plant: [3, 4, 9, 10], bloom: [5, 6, 7, 8, 9, 10], sun: ["sun", "half"],
+      noteFr: "La plus vigoureuse : au bord pour retomber hors de la vasque. Rabattre de moitié en juillet si elle étouffe ses voisines, au ras en février.",
+      noteEn: "The most vigorous one: on the rim so it trails over the edge. Shear by half in July if it swamps its neighbours, to the ground in February.", fertFr: "purin léger tous les 15 jours en saison", fertEn: "light fermented blend every 2 weeks in season" },
+    { id: "erigeron", fr: "Erigeron karvinskianus", en: "Mexican fleabane (erigeron)", role: "socle", type: "plant", lpp: 5, trail: true, color: "#f6d6e0", leaf: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      plant: [3, 4, 9, 10], bloom: [3, 4, 5, 6, 7, 8, 9, 10], sun: ["sun", "half"],
+      noteFr: "Petites marguerites roses d'avril aux gelées, retombe du bord. Racines peu profondes, aime le sec. Rabattre en février.",
+      noteEn: "Small pink daisies from April to frost, trailing over the rim. Shallow roots, likes it dry. Cut back in February." },
     { id: "pansy", fr: "Pensées & violas", en: "Pansies & violas", role: "rot", type: "plant", lpp: 3, color: "#8b5cf6", leaf: [8, 9, 10, 11, 0, 1, 2, 3, 4],
       plant: [8, 9, 10], bloom: [1, 2, 3, 4], sun: ["sun", "half"], remove: [4],
       rmFr: "finies par la chaleur — à remplacer par les estivales après les saints de glace (mi-mai)",
@@ -1089,13 +1109,16 @@
       var p = vp(e.pid);
       var n = p.type === "bulb" ? Math.min(80, Math.max(1, parseInt(e.qty, 10) || 1)) : Math.max(1, parseInt(e.qty, 10) || 1);
       for (var i = 0; i < n; i++) {
-        var it = { p: p, kind: p.type === "bulb" ? "bulb" : (p.role === "socle" ? "socle" : "cover") };
+        var it = { p: p, kind: p.type === "bulb" ? "bulb" : (p.role === "socle" && !p.trail ? "socle" : "cover") };
         out.items.push(it);
         if (it.kind === "bulb") bulbs.push(it); else if (it.kind === "socle") socle.push(it); else cover.push(it);
       }
     });
     function ring(arr, rr) {
       var n = arr.length; if (!n) return;
+      var maxR = 0;
+      arr.forEach(function (a) { maxR = Math.max(maxR, vqPlantR(a.p.lpp, scale)); });
+      rr = Math.min(rr, 300 - maxR); // pull the ring in so the biggest disc stays inside the rim
       var total = 0;
       arr.forEach(function (a) { total += 2 * vqPlantR(a.p.lpp, scale); });
       var shrink = total > 2 * Math.PI * rr * 0.92 ? (2 * Math.PI * rr * 0.92) / total : 1;
