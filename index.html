@@ -187,6 +187,15 @@
   .vq-info { font-size: 0.875rem; margin-top: 8px; }
   .vq-tap { cursor: pointer; }
 
+  .tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tscroll table { min-width: 620px; }
+  .tscroll th:first-child, .tscroll td:first-child {
+    position: sticky; left: 0; background: var(--surface); z-index: 1;
+    box-shadow: 2px 0 0 0 var(--line);
+  }
+  .tscroll th:first-child { z-index: 2; }
+  .plant-card { border-left: 4px solid var(--accent); }
+
   @media (max-width: 700px) {
     body { padding-bottom: 104px; }
     nav {
@@ -630,6 +639,15 @@
     if (v === "care") return '<span style="color:#d97706;font-weight:700">~</span>';
     return '<span style="color:#dc2626;font-weight:700">\u2717</span>';
   }
+
+  // One accent color per plant group, used as the card stripe
+  var GROUP_COLORS = {
+    tropicals: "#0891b2", anthurium: "#e11d48", "semi-succulents": "#65a30d", cacti: "#ca8a04",
+    epiphytes: "#0d9488", "fine-roots": "#9333ea", bulbs: "#ea580c", ferns: "#15803d",
+    orchids: "#be185d", mediterranean: "#b45309", "potted-flowers": "#db2777", hellebores: "#7c3aed",
+    rockery: "#78716c", "acid-lovers": "#2563eb"
+  };
+  function groupColor(id) { return GROUP_COLORS[id] || "#7c3aed"; }
 
   var STOCK = [
     { cat: "Substrates", items: [
@@ -1122,7 +1140,7 @@
           "</div>";
       }
 
-      h += '<div class="card">' +
+      h += '<div class="card plant-card" style="border-left:4px solid ' + groupColor(p.groupId) + '">' +
         '<div class="row between"><div><div class="name">' + esc(plantName(p.name)) + "</div>" +
         '<span class="badge" style="margin-top:4px">' + esc(gname(g)) + "</span></div>" +
         '<button class="x" data-action="remove" data-id="' + p.id + '" title="' + T.remove + '">×</button></div>' +
@@ -1160,7 +1178,7 @@
     h += '<div class="card"><strong>' + T.potsTitle + '</strong>' +
       '<div class="small" style="margin:6px 0">' + esc(T.potsIntro) + '</div>' +
       '<div class="small" style="margin:4px 0;color:var(--muted)">' + esc(T.potsLegend) + '</div>' +
-      '<table style="margin-top:6px"><tr>';
+      '<div class="tscroll"><table style="margin-top:6px"><tr>';
     T.potsCols.forEach(function (col) { h += "<th>" + esc(col) + "</th>"; });
     h += "</tr>";
     GROUPS.forEach(function (g) {
@@ -1171,7 +1189,7 @@
         "<td>" + potSym(p.cachepot) + "</td><td>" + potSym(p.terracotta) + "</td><td>" + potSym(p.glass) + "</td>" +
         '<td class="small">' + esc(lang === "fr" ? p.noteFr : p.noteEn) + "</td></tr>";
     });
-    h += "</table></div>";
+    h += "</table></div></div>";
     view.innerHTML = h;
   }
 
@@ -1193,13 +1211,13 @@
       h += "</div>";
     });
 
-    h += '<div class="card"><strong>' + T.substTitle + '</strong><table style="margin-top:8px"><tr>';
+    h += '<div class="card"><strong>' + T.substTitle + '</strong><div class="tscroll"><table style="margin-top:8px"><tr>';
     T.th.forEach(function (t) { h += "<th>" + esc(t) + "</th>"; });
     h += "</tr>";
     substRows().forEach(function (s) {
       h += "<tr><td>" + esc(s[0]) + "</td><td><strong>" + esc(s[1]) + "</strong></td><td>" + esc(s[2]) + "</td><td>" + esc(s[3]) + "</td></tr>";
     });
-    h += '</table><p class="small" style="margin-top:8px">' + esc(T.substRule) + "</p></div>";
+    h += '</table></div><p class="small" style="margin-top:8px">' + esc(T.substRule) + "</p></div>";
     view.innerHTML = h;
   }
 
@@ -1428,7 +1446,7 @@
   function vqMapSvg(v, m, selPid) {
     var L = vqLayout(v);
     var W = lang === "fr" ? "O" : "W";
-    var s = '<svg viewBox="-330 -330 660 660" style="width:100%;max-width:340px;display:block;margin:2px auto" role="img" aria-label="' + esc(v.name) + '">';
+    var s = '<svg viewBox="-330 -330 660 660" style="width:100%;max-width:min(420px,100%);display:block;margin:2px auto" role="img" aria-label="' + esc(v.name) + '">';
     s += '<circle cx="0" cy="0" r="316" fill="#6b6b6b" stroke="#444" stroke-width="2"/>';
     s += '<circle cx="0" cy="0" r="300" fill="#8a6a4a"/>';
     s += '<text x="0" y="-304" text-anchor="middle" font-size="15" font-weight="700" fill="#565465">N</text>' +
@@ -1614,7 +1632,7 @@
 
     h += '<div class="card"><strong>' + T.vqCalendar + '</strong>' +
       '<div class="small" style="margin:4px 0">' + T.vqCalendarNote + "</div>" +
-      '<table><tr>';
+      '<div class="tscroll"><table><tr>';
     T.vqCalCols.forEach(function (c) { h += "<th>" + esc(c) + "</th>"; });
     h += "</tr>";
     VASE_PLANTS.slice().sort(function (a, b) {
@@ -1629,7 +1647,7 @@
         "<td>" + vqDensityStr(p) + "</td><td>" + p.sun.map(vqSunLabel).join(", ") + "</td>" +
         "<td>" + (p.fertFr ? esc(lang === "fr" ? p.fertFr : p.fertEn) : "—") + "</td></tr>";
     });
-    h += "</table></div>";
+    h += "</table></div></div>";
 
     view.innerHTML = h;
   }
