@@ -217,7 +217,8 @@
   </div>
 </header>
 <nav>
-  <button data-tab="plantes" class="active" id="nav-plantes">My plants</button>
+  <button data-tab="today" class="active" id="nav-today">Today</button>
+  <button data-tab="plantes" id="nav-plantes">My plants</button>
   <button data-tab="melanges" id="nav-melanges">Mixes</button>
   <button data-tab="vasques" id="nav-vasques">Planters</button>
   <button data-tab="stock" id="nav-stock">Stock</button>
@@ -243,7 +244,18 @@
   var STR = {
     en: {
       subtitle: "Soil mixes & fertilizer, by observation",
-      nav: { plantes: "My plants", melanges: "Mixes", vasques: "Planters", stock: "Stock" },
+      nav: { today: "Today", plantes: "My plants", melanges: "Mixes", vasques: "Planters", stock: "Stock" },
+      tdIntro: "This month's tasks, in one place.",
+      tdFeedTitle: "Plants to feed",
+      tdVaseTitle: "Planters this month",
+      tdBloom: "in bloom",
+      tdFeed: "feed",
+      tdPlantNow: "to plant",
+      tdRemove: "to clear out",
+      tdUpcomingTitle: "Coming up",
+      tdNothing: "Nothing to do this month.",
+      tdNextAction: "Next up:",
+      tdMore: "more",
       filters: { all: "All", Indoor: "Indoor", Outdoor: "Outdoor" },
       dueBadge: "Fertilizer due:",
       plantsBadgeSg: "plant", plantsBadgePl: "plants",
@@ -311,7 +323,18 @@
     },
     fr: {
       subtitle: "Substrats & engrais, à l'observation",
-      nav: { plantes: "Mes plantes", melanges: "Mélanges", vasques: "Vasques", stock: "Stock" },
+      nav: { today: "Aujourd'hui", plantes: "Mes plantes", melanges: "Mélanges", vasques: "Vasques", stock: "Stock" },
+      tdIntro: "Vos gestes du mois, au même endroit.",
+      tdFeedTitle: "Plantes à nourrir",
+      tdVaseTitle: "Vasques ce mois-ci",
+      tdBloom: "en fleur",
+      tdFeed: "engrais",
+      tdPlantNow: "à planter",
+      tdRemove: "à retirer",
+      tdUpcomingTitle: "À venir",
+      tdNothing: "Rien à faire ce mois-ci.",
+      tdNextAction: "Prochaine action :",
+      tdMore: "autres",
       filters: { all: "Tous", Indoor: "Intérieur", Outdoor: "Extérieur" },
       dueBadge: "Engrais à apporter :",
       plantsBadgeSg: "plante", plantsBadgePl: "plantes",
@@ -827,7 +850,7 @@
   }
 
   var state = loadState();
-  var tab = "plantes";
+  var tab = "today";
   var filter = "all";
   var addGroup = GROUPS[0].id;
 
@@ -904,6 +927,118 @@
 
   // ---------- Rendering ----------
   var view = document.getElementById("view");
+
+  // ---------- Today dashboard ----------
+  function tdUpcoming(m) {
+    var evs = [];
+    vasques.forEach(function (v) {
+      v.entries.forEach(function (e) {
+        var p = vp(e.pid);
+        p.bloom.forEach(function (bm) {
+          var off = (bm - m + 12) % 12;
+          if (off === 1 || off === 2) evs.push({ off: off, m: bm, type: "bloom", v: v, p: p });
+        });
+        if (p.remove) p.remove.forEach(function (rm) {
+          var off = (rm - m + 12) % 12;
+          if (off === 1 || off === 2) evs.push({ off: off, m: rm, type: "remove", v: v, p: p });
+        });
+      });
+      VASE_PLANTS.forEach(function (p) {
+        if (p.sun.indexOf(v.sun) < 0) return;
+        if (v.entries.some(function (e) { return e.pid === p.id; })) return;
+        p.plant.forEach(function (pm) {
+          var off = (pm - m + 12) % 12;
+          if (off === 1 || off === 2) evs.push({ off: off, m: pm, type: "plant", v: v, p: p });
+        });
+      });
+    });
+    evs.sort(function (a, b) { return a.off - b.off || (a.v.name < b.v.name ? -1 : a.v.name > b.v.name ? 1 : 0); });
+    return evs;
+  }
+  function renderToday() {
+    var m = currentMonth();
+    var h = '<div class="row between" style="margin-bottom:12px">' +
+      '<span class="badge dark">' + esc(monthLabel(m)) + '</span>' +
+      '<span class="small">' + esc(T.tdIntro) + '</span></div>';
+
+    var feedDue = state.plants.filter(function (p) {
+      var k = fertState(p, grp(p.groupId)).kind;
+      return k === "due" || k === "wdue";
+    });
+    if (feedDue.length) {
+      h += '<div class="card"><strong>' + T.tdFeedTitle + '</strong>';
+      feedDue.forEach(function (p) {
+        var g = grp(p.groupId);
+        h += '<div class="row between" style="margin-top:10px">' +
+          '<div><div class="name" style="font-size:0.9rem">' + esc(p.name) +
+          ' <span class="small">' + esc(gname(g)) + '</span></div>' +
+          (gfert(g) ? '<div class="small">' + esc(gfert(g)) + '</div>' : "") + '</div>' +
+          '<div class="row"><button class="btn mini outline" data-action="water" data-fert="0" data-id="' + p.id + '">' + T.waterPlain + '</button>' +
+          '<button class="btn mini" data-action="water" data-fert="1" data-id="' + p.id + '">' + T.waterFert + '</button></div></div>';
+      });
+      h += '</div>';
+    }
+
+    var vaseCards = 0;
+    vasques.forEach(function (v) {
+      var t = vqTasks(v, m);
+      var fertNow = [];
+      v.entries.forEach(function (e) {
+        var p = vp(e.pid);
+        if (p.fertFr && p.bloom.indexOf(m) > -1) fertNow.push(p);
+      });
+      var has = t.bloomNow.length || t.removes.length || t.plants.length || fertNow.length || t.fullReset;
+      if (!has) return;
+      vaseCards++;
+      h += '<div class="card"><div class="row between"><strong>' + esc(v.name) + '</strong>' +
+        '<span class="badge ghost">' + v.volume + ' L</span></div>';
+      t.bloomNow.forEach(function (b) {
+        h += '<div class="row" style="margin-top:8px"><span class="badge dark">' + esc(vpName(b.p)) + ' ×' + b.e.qty +
+          '</span><span class="small">' + T.tdBloom + '</span></div>';
+      });
+      fertNow.forEach(function (p) {
+        h += '<div class="row" style="margin-top:8px"><span class="badge">' + esc(vpName(p)) + '</span><span class="small">' +
+          T.tdFeed + " : " + esc(lang === "fr" ? p.fertFr : p.fertEn) + '</span></div>';
+      });
+      t.plants.slice(0, 5).forEach(function (p) {
+        h += '<div class="row" style="margin-top:8px"><span class="badge">' + esc(vpName(p)) + ' ×' + vqQty(p, v) +
+          '</span><span class="small">' + T.tdPlantNow + '</span></div>';
+      });
+      if (t.plants.length > 5) h += '<div class="small" style="margin-top:6px">+ ' + (t.plants.length - 5) + ' ' + T.tdMore + '</div>';
+      t.removes.forEach(function (r) {
+        h += '<div class="row" style="margin-top:8px"><span class="badge">' + esc(vpName(r.p)) + ' ×' + r.e.qty +
+          '</span><span class="small">' + T.tdRemove + " : " +
+          esc(r.reset ? T.vqResetSocle : (lang === "fr" ? r.p.rmFr : r.p.rmEn)) + '</span></div>';
+      });
+      h += '</div>';
+    });
+
+    var evs = tdUpcoming(m);
+    if (evs.length) {
+      h += '<div class="card"><strong>' + T.tdUpcomingTitle + '</strong>';
+      evs.slice(0, 8).forEach(function (ev) {
+        var lbl = ev.type === "bloom" ? T.tdBloom : ev.type === "plant" ? T.tdPlantNow : T.tdRemove;
+        h += '<div class="row" style="margin-top:8px"><span class="badge ghost">' + esc(monthLabel(ev.m)) + '</span>' +
+          '<span class="badge">' + esc(vpName(ev.p)) + '</span>' +
+          '<span class="small">' + esc(lbl) + " · " + esc(ev.v.name) + '</span></div>';
+      });
+      if (evs.length > 8) h += '<div class="small" style="margin-top:8px">+ ' + (evs.length - 8) + ' ' + T.tdMore + '</div>';
+      h += '</div>';
+    }
+
+    if (!feedDue.length && !vaseCards) {
+      h += '<div class="card"><div class="banner pause" style="margin:0">' + T.tdNothing + '</div>';
+      if (evs.length) {
+        var first = evs[0];
+        var lbl0 = first.type === "bloom" ? T.tdBloom : first.type === "plant" ? T.tdPlantNow : T.tdRemove;
+        h += '<div class="small" style="margin-top:8px">' + T.tdNextAction + ' <strong>' + esc(vpName(first.p)) + '</strong> ' +
+          esc(lbl0) + " · " + esc(monthLabel(first.m)) + " · " + esc(first.v.name) + '</div>';
+      }
+      h += '</div>';
+    }
+
+    view.innerHTML = h;
+  }
 
   function renderPlants() {
     var rows = state.plants.map(function (p) {
@@ -1509,6 +1644,7 @@
       btn.title = lang === "fr" ? "English" : "Français";
       btn.setAttribute("aria-label", lang === "fr" ? "Switch to English" : "Passer en français");
     }
+    document.getElementById("nav-today").textContent = T.nav.today;
     document.getElementById("nav-plantes").textContent = T.nav.plantes;
     document.getElementById("nav-melanges").textContent = T.nav.melanges;
     document.getElementById("nav-vasques").textContent = T.nav.vasques;
@@ -1520,7 +1656,8 @@
     document.querySelectorAll("nav button").forEach(function (b) {
       b.classList.toggle("active", b.getAttribute("data-tab") === tab);
     });
-    if (tab === "plantes") renderPlants();
+    if (tab === "today") renderToday();
+    else if (tab === "plantes") renderPlants();
     else if (tab === "melanges") renderMixes();
     else if (tab === "vasques") renderVasques();
     else renderStock();
