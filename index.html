@@ -226,6 +226,10 @@
       substTitle: "Substitutions: equivalents & dosages",
       th: ["Replace…", "With…", "Dosage", "Note"],
       substRule: "Rule of thumb: mineral substitutes of equivalent grain size swap at equal volume. Only fine sand (halve the dose) and grain size (crush it for small pots) ever need adjusting.",
+      potsTitle: "Which pot for which plant",
+      potsIntro: "The pot is part of the care routine. Cache-pot (plastic pot in a decorative cover): keeps moisture in, water less often, always empty the saucer. Terracotta: breathes, dries faster, the right pot for anything that likes it dry; outdoors, pick a frost-proof one. Glass jar: passive hydroponics on pumice, water level kept below the roots, reserved for robust tropicals.",
+      potsLegend: "\u2713 suited \u00b7 ~ possible with care \u00b7 \u2717 avoid",
+      potsCols: ["Plants", "Cache-pot", "Terracotta", "Glass jar (hydro)", "Note"],
       vqIntro: "Outdoor planters: a permanent evergreen base + seasonal rotations on top. Declare each planter once — volume and exposure — and the app tells you what to do every month.",
       vqNew: "New planter:", vqNamePh: "Terrace bowl…", vqVolume: "L",
       vqSunS: "Sun", vqSunH: "Part shade", vqSunSh: "Shade",
@@ -290,6 +294,10 @@
       substTitle: "Substitutions : équivalents & dosages",
       th: ["Remplacer…", "Par…", "Dosage", "Note"],
       substRule: "Règle simple : les minéraux de granulométrie équivalente se remplacent à volume égal. Seuls le sable fin (doser de moitié) et la granulométrie (concasser pour les petits pots) demandent un ajustement.",
+      potsTitle: "Quel pot pour quelle plante",
+      potsIntro: "Le pot fait partie de l'entretien. Cache-pot (pot plastique dans une enveloppe décorative) : garde l'humidité, arrosages plus espacés, toujours vider la soucoupe. Terre cuite : respire, sèche plus vite, le pot des plantes qui aiment le sec ; dehors, choisir un modèle résistant au gel. Bocal en verre : hydroponie passive sur pouzzolane, niveau d'eau maintenu sous les racines, réservé aux tropicales robustes.",
+      potsLegend: "\u2713 adapté \u00b7 ~ possible avec précaution \u00b7 \u2717 à éviter",
+      potsCols: ["Plantes", "Cache-pot", "Terre cuite", "Bocal (hydro)", "Note"],
       vqIntro: "Vasques et jardinières d'extérieur : un socle persistant + des rotations saisonnières par-dessus. Déclarer chaque vasque une fois — volume et exposition — et l'app indique chaque mois quoi faire.",
       vqNew: "Nouvelle vasque :", vqNamePh: "Vasque terrasse…", vqVolume: "L",
       vqSunS: "Soleil", vqSunH: "Mi-ombre", vqSunSh: "Ombre",
@@ -498,6 +506,57 @@
     return f ? (lang === "fr" ? f.fr : f.en) : "";
   }
 
+  // Pot types that suit each group: ok = suited, care = possible with care, no = avoid
+  var GROUP_POTS = {
+    tropicals: { cachepot: "ok", terracotta: "ok", glass: "care",
+      noteFr: "En bocal, pothos, philodendron et syngonium sont les plus sûrs ; monstera possible, ZZ et aglaonema plus délicats.",
+      noteEn: "In a jar, pothos, philodendron and syngonium are the safest; monstera possible, ZZ and aglaonema trickier." },
+    anthurium: { cachepot: "ok", terracotta: "ok", glass: "ok",
+      noteFr: "Soucoupe toujours vide. En bocal l'anthurium réussit bien : racines aérées, niveau d'eau bas.",
+      noteEn: "Keep the saucer empty. In a jar the anthurium does well: airy roots, low water level." },
+    "semi-succulents": { cachepot: "care", terracotta: "ok", glass: "care",
+      noteFr: "La terre cuite est le bon choix, laisse sécher 2 à 3 jours. En bocal, seulement la tradescantia.",
+      noteEn: "Terracotta is the right choice, let it dry 2 to 3 days. In a jar, tradescantia only." },
+    cacti: { cachepot: "no", terracotta: "ok", glass: "no",
+      noteFr: "La terre cuite sèche vite, exactement ce qu'il leur faut ; cache-pot et bocal gardent trop d'humidité.",
+      noteEn: "Terracotta dries fast, exactly what they need; cachepot and jar hold too much moisture." },
+    epiphytes: { cachepot: "ok", terracotta: "ok", glass: "care",
+      noteFr: "Jamais complètement sec. Bocal possible pour le rhipsalis, pas pour le cactus de Noël.",
+      noteEn: "Never bone dry. A jar works for rhipsalis, not for the Christmas cactus." },
+    "fine-roots": { cachepot: "ok", terracotta: "care", glass: "care",
+      noteFr: "Cache-pot au quotidien pour la fraîcheur régulière ; en bocal, jamais la saintpaulia (collet dans l'eau = pourriture).",
+      noteEn: "Cachepot for everyday even moisture; in a jar, never the African violet (wet crown rots)." },
+    bulbs: { cachepot: "ok", terracotta: "ok", glass: "care",
+      noteFr: "Bocal pour le cyperus, qui adore avoir les pieds dans l'eau ; l'amaryllis se force en vase mais se cultive mieux en pot.",
+      noteEn: "A jar for cyperus, which loves wet feet; amaryllis can be forced in a vase but grows better in a pot." },
+    ferns: { cachepot: "ok", terracotta: "care", glass: "care",
+      noteFr: "Le cache-pot garde la fraîcheur ; la terre cuite sèche trop vite ; bocal possible pour la fougère de Boston, mais exigeant.",
+      noteEn: "Cachepot keeps it fresh; terracotta dries too fast; a jar can work for the Boston fern, but it is demanding." },
+    orchids: { cachepot: "ok", terracotta: "care", glass: "care",
+      noteFr: "Pot transparent + cache-pot, le classique. Le bocal (water culture) est documenté mais demande une routine stricte.",
+      noteEn: "Transparent pot + cachepot, the classic. The jar (water culture) is documented but needs a strict routine." },
+    mediterranean: { cachepot: "care", terracotta: "ok", glass: "no",
+      noteFr: "Terre cuite respirante, choisir un modèle résistant au gel pour l'hivernage ; cache-pot possible en arrosant très sobre.",
+      noteEn: "Breathing terracotta, pick a frost-proof one for overwintering; a cachepot works if you water very sparingly." },
+    "potted-flowers": { cachepot: "ok", terracotta: "ok", glass: "no",
+      noteFr: "Toujours vider la soucoupe ; en terre cuite, arrosage quasi quotidien en plein été.",
+      noteEn: "Always empty the saucer; in terracotta, near-daily watering in mid-summer." },
+    hellebores: { cachepot: "ok", terracotta: "ok", glass: "no",
+      noteFr: "Pot profond. Dehors, terre cuite résistante au gel.",
+      noteEn: "Deep pot. Outdoors, frost-proof terracotta." },
+    rockery: { cachepot: "care", terracotta: "ok", glass: "no",
+      noteFr: "Terre cuite ou vasque en pierre, la pouzzolane en surface ; le cache-pot se tient seulement si on n'arrose presque jamais.",
+      noteEn: "Terracotta or a stone trough with pumice on top; a cachepot only holds if you almost never water." },
+    "acid-lovers": { cachepot: "ok", terracotta: "care", glass: "no",
+      noteFr: "Myrtillier : eau de pluie uniquement. Certaines terres cuites et les dépôts d'eau calcaire font monter le pH, le cache-pot est plus sûr.",
+      noteEn: "Blueberry: rainwater only. Some terracottas and hard-water deposits raise the pH, a cachepot is safer." }
+  };
+  function potSym(v) {
+    if (v === "ok") return '<span style="color:#16a34a;font-weight:700">\u2713</span>';
+    if (v === "care") return '<span style="color:#d97706;font-weight:700">~</span>';
+    return '<span style="color:#dc2626;font-weight:700">\u2717</span>';
+  }
+
   var STOCK = [
     { cat: "Substrates", items: [
       { id: "potting-soil", label: "Quality all-purpose potting soil", note: "The base of every mix — light and airy, but low in nutrients" },
@@ -622,6 +681,11 @@
       rmEn: "let the foliage yellow then lift the bulbs",
       noteFr: "Les premières fleurs de février, adorées des abeilles. À planter tôt (sept.–oct.).",
       noteEn: "The first February flowers, loved by bees. Plant early (Sept.–Oct.)." },
+    { id: "allium", fr: "Allium (nevskianum)", en: "Allium (nevskianum)", role: "rot", type: "bulb", bulbsPerM2: 15, color: "#8e3b8e", leaf: [2, 3, 4, 5],
+      plant: [8, 9], bloom: [3, 4], sun: ["sun"],
+      noteFr: "Globe nain rose-pourpre en avril-mai, en groupe compact au sud, côté sec. Reste en place : il aime un été sec, laisser jaunir le feuillage puis couper.",
+      noteEn: "Dwarf rose-purple globes in April-May, a tight group on the south side, dry spot. Stays in place: it likes a dry summer, let the foliage yellow then cut it.",
+      fertFr: "engrais fleuri dès que la pointe paraît", fertEn: "bloom feed once the bud tip shows" },
     { id: "geranium-ivy", fr: "Géraniums lierres", en: "Ivy-leaved geraniums", role: "rot", type: "plant", lpp: 8, color: "#e05a4e", leaf: [4, 5, 6, 7, 8, 9],
       plant: [4], bloom: [4, 5, 6, 7, 8, 9], sun: ["sun"], remove: [9, 10],
       rmFr: "gélif — la première gelée le tue : à vider avant (début novembre), puis replanter bisannuelles et bulbes",
@@ -906,6 +970,22 @@
 
     h += '</div><div class="card"><strong>' + T.houseRules + '</strong><div class="small" style="margin-top:6px">' +
       T.rules.map(function (r) { return "• " + esc(r); }).join("<br>") + "</div></div>";
+
+    h += '<div class="card"><strong>' + T.potsTitle + '</strong>' +
+      '<div class="small" style="margin:6px 0">' + esc(T.potsIntro) + '</div>' +
+      '<div class="small" style="margin:4px 0;color:var(--muted)">' + esc(T.potsLegend) + '</div>' +
+      '<table style="margin-top:6px"><tr>';
+    T.potsCols.forEach(function (col) { h += "<th>" + esc(col) + "</th>"; });
+    h += "</tr>";
+    GROUPS.forEach(function (g) {
+      var p = GROUP_POTS[g.id];
+      if (!p) return;
+      h += "<tr><td><strong>" + esc(gname(g)) + '</strong><div class="small" style="color:var(--muted)">' +
+        g.plants.map(function (pn) { return esc(plantName(pn)); }).join(", ") + '</div></td>' +
+        "<td>" + potSym(p.cachepot) + "</td><td>" + potSym(p.terracotta) + "</td><td>" + potSym(p.glass) + "</td>" +
+        '<td class="small">' + esc(lang === "fr" ? p.noteFr : p.noteEn) + "</td></tr>";
+    });
+    h += "</table></div>";
     view.innerHTML = h;
   }
 
